@@ -1,6 +1,6 @@
 ---
 - name: Get WG show
-  ansible.builtin.command: wg show {{ warp_native_conf_name | splitext | first }}
+  ansible.builtin.command: wg show {{ warp_native_interface_name }}
   register: warp_native_wg_show
   changed_when: false
   failed_when: false
@@ -15,7 +15,7 @@
       - curl
       - -s
       - --interface
-      - "{{ warp_native_conf_name | splitext | first }}"
+      - "{{ warp_native_interface_name }}"
       - https://www.cloudflare.com/cdn-cgi/trace
   register: warp_native_trace
   changed_when: false

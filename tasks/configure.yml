@@ -8,7 +8,7 @@
 - name: Copy generated profile
   ansible.builtin.copy:
     src: "{{ ansible_env.HOME }}/wgcf-profile.conf"
-    dest: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    dest: "{{ warp_native_conf_path }}"
     remote_src: true
     owner: root
     group: root
@@ -18,14 +18,14 @@
 
 - name: Remove DNS line
   ansible.builtin.lineinfile:
-    path: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    path: "{{ warp_native_conf_path }}"
     regexp: '^DNS ='
     state: absent
   notify: Restart WARP
 
 - name: Add table off
   ansible.builtin.lineinfile:
-    path: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    path: "{{ warp_native_conf_path }}"
     insertafter: '^MTU ='
     line: 'Table = off'
     regexp: '^Table = off$'
@@ -33,19 +33,19 @@
 
 - name: Read config for keepalive check
   ansible.builtin.slurp:
-    path: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    path: "{{ warp_native_conf_path }}"
   register: warp_native_conf_slurp
 
 - name: Ensure PersistentKeepalive value
   ansible.builtin.lineinfile:
-    path: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    path: "{{ warp_native_conf_path }}"
     regexp: '^PersistentKeepalive = {{ warp_native_keepalive }}$'
     line: "PersistentKeepalive = {{ warp_native_keepalive }}"
     state: present
 
 - name: Insert PersistentKeepalive if missing
   ansible.builtin.lineinfile:
-    path: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    path: "{{ warp_native_conf_path }}"
     insertafter: '^Endpoint ='
     line: "PersistentKeepalive = {{ warp_native_keepalive }}"
   when: (warp_native_conf_slurp.content | b64decode).find('PersistentKeepalive') == -1
@@ -57,7 +57,7 @@
 
 - name: Strip IPv6 inline address when disabled
   ansible.builtin.replace:
-    path: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    path: "{{ warp_native_conf_path }}"
     regexp: ',\s*[0-9a-fA-F:]+/128'
     replace: ''
   when: not warp_native_ipv6_enabled
@@ -65,7 +65,7 @@
 
 - name: Remove IPv6 address line when disabled
   ansible.builtin.lineinfile:
-    path: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    path: "{{ warp_native_conf_path }}"
     regexp: '^Address = .*:[0-9a-fA-F:]+/128'
     state: absent
   when: not warp_native_ipv6_enabled
@@ -73,7 +73,7 @@
 
 - name: Start and enable WARP
   ansible.builtin.systemd:
-    name: "wg-quick@{{ warp_native_conf_name | splitext | first }}"
+    name: "wg-quick@{{ warp_native_interface_name }}"
     state: started
     enabled: "{{ warp_native_enable }}"
     daemon_reload: true

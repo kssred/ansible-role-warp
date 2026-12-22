@@ -1,0 +1,3 @@
+---
+warp_native_interface_name: "{{ warp_native_conf_name | regex_replace('[.]conf$', '') }}"
+warp_native_conf_path: "{{ warp_native_conf_dir }}/{{ warp_native_interface_name }}.conf"

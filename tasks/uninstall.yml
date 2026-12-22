@@ -1,7 +1,7 @@
 ---
 - name: Stop and disable WARP
   ansible.builtin.systemd:
-    name: "wg-quick@{{ warp_native_conf_name | splitext | first }}"
+    name: "wg-quick@{{ warp_native_interface_name }}"
     state: stopped
     enabled: false
     masked: false
@@ -10,7 +10,7 @@
 
 - name: Remove config file
   ansible.builtin.file:
-    path: "{{ warp_native_conf_dir }}/{{ warp_native_conf_name }}"
+    path: "{{ warp_native_conf_path }}"
     state: absent
 
 - name: Ensure conf dir exists
@@ -38,7 +38,7 @@
   when: warp_native_purge_all
 
 - name: Delete interface if exists
-  ansible.builtin.command: ip link del "{{ warp_native_conf_name | splitext | first }}"
+  ansible.builtin.command: ip link del "{{ warp_native_interface_name }}"
   register: warp_native_delif
   changed_when: warp_native_delif.rc == 0
   failed_when: false
